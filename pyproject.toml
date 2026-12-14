@@ -7,7 +7,15 @@ authors = [
     { email = "ismailbenmezi300@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.168.0",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2",
+    "pydantic-settings>=2.16.4",
+    "sqlalchemy>=2",
+    "uvicorn[standard]>=0.56.0",
+]
 
 [project.scripts]
 digital-banking-management-system = "digital_banking_management_system:main"
