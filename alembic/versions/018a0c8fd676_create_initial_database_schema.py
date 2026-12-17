@@ -1,8 +1,8 @@
 """create initial database schema
 
-Revision ID: 96570c74dc1a
+Revision ID: 018a0c8fd676
 Revises: 
-Create Date: 2026-12-16 12:01:52.897727
+Create Date: 2026-12-17 16:57:38.390844
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '96570c74dc1a'
+revision: str = '018a0c8fd676'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -43,7 +43,7 @@ def upgrade() -> None:
     sa.Column('first_name', sa.String(length=100), nullable=False),
     sa.Column('last_name', sa.String(length=100), nullable=False),
     sa.Column('email', sa.String(length=255), nullable=False),
-    sa.Column('status', sa.Enum('ACTIF', 'BLOQUE', name='user_status'), nullable=False),
+    sa.Column('status', sa.Enum('ACTIF', 'BLOCKED', name='user_status'), nullable=False),
     sa.Column('role_id', sa.Integer(), nullable=False),
     sa.ForeignKeyConstraint(['role_id'], ['roles.id'], ),
     sa.PrimaryKeyConstraint('id')

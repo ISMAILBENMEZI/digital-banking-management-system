@@ -27,7 +27,7 @@ class Role(Base):
 
 class UserStatus(str, enum.Enum):
     ACTIF = "ACTIF"
-    BLOQUE = "BLOQUE"
+    BLOCKED = "BLOCKED"
 
 
 class User(Base):
@@ -55,15 +55,15 @@ class User(Base):
         index=True,
     )
 
-    status:Mapped[UserStatus] = mapped_column(
-        Enum(UserStatus , name= "user_status"),
+    status: Mapped[UserStatus] = mapped_column(
+        Enum(UserStatus, name="user_status"),
         default=UserStatus.ACTIF,
         nullable=False,
     )
 
-    role_id:Mapped[int] = mapped_column(
+    role_id: Mapped[int] = mapped_column(
         ForeignKey("roles.id"),
         nullable=False,
     )
 
-    role:Mapped["Role"] = relationship()
+    role: Mapped["Role"] = relationship()

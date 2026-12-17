@@ -7,7 +7,6 @@ class UserCreate(BaseModel):
     email: str = Field(max_length=255)
     role_id: int
 
-
 class UserUpdate(BaseModel):
     first_name: str | None = Field(default=None, min_length=2, max_length=100)
     last_name: str | None = Field(default=None, min_length=2, max_length=100)
