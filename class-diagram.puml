@@ -1,0 +1,135 @@
+@startuml DigitalBankingManagementSystem
+
+title Digital Banking Management System - Class Diagram
+
+' ========== STYLE ==========
+hide methods
+hide circle
+skinparam shadowing false
+skinparam linetype polyline
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam titleFontSize 20
+skinparam ArrowColor #475569
+
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #334155
+    FontColor #0F172A
+    HeaderBackgroundColor #DBEAFE
+}
+
+' ========== ENUMERATIONS ==========
+enum RoleName <<enumeration>> {
+    CLIENT
+    GESTIONNAIRE
+    ADMIN
+}
+
+enum UserStatus <<enumeration>> {
+    ACTIF
+    BLOQUE
+}
+
+enum AccountType <<enumeration>> {
+    COURANT
+    EPARGNE
+}
+
+enum AccountStatus <<enumeration>> {
+    ACTIF
+    BLOQUE
+}
+
+enum TransactionType <<enumeration>> {
+    DEPOT
+    RETRAIT
+    VIREMENT
+}
+
+' ========== CLASSES ==========
+class Role {
+    +id: int <<PK>>
+    +nom: RoleName
+}
+
+class User {
+    +id: int <<PK>>
+    +nom: str
+    +prenom: str
+    +email: str <<UNIQUE>>
+    +statut: UserStatus
+    +id_role: int <<FK>>
+}
+
+class Affectation {
+    +id: int <<PK>>
+    +id_client: int <<FK, UNIQUE>>
+    +id_gestionnaire: int <<FK>>
+    +date_affectation: datetime
+}
+
+class Compte {
+    +id: int <<PK>>
+    +numero_compte: str <<UNIQUE>>
+    +solde: Decimal(12,2)
+    +type_compte: AccountType
+    +statut: AccountStatus
+    +date_ouverture: datetime
+    +id_user: int <<FK>>
+}
+
+class Transaction {
+    +id: int <<PK>>
+    +type: TransactionType
+    +montant: Decimal
+    +date: datetime
+    +motif: str
+}
+
+class Depot {
+    +id_transaction: int <<PK, FK>>
+    +id_compte: int <<FK>>
+}
+
+class Retrait {
+    +id_transaction: int <<PK, FK>>
+    +id_compte: int <<FK>>
+}
+
+class Virement {
+    +id_transaction: int <<PK, FK>>
+    +id_compte_source: int <<FK>>
+    +id_compte_destination: int <<FK>>
+}
+
+' ========== RELATIONSHIPS ==========
+
+' Users
+Role "1" -right- "0..*" User : role
+User "1" -right- "0..1" Affectation : client
+User "1" -right- "0..*" Affectation : gestionnaire
+User "1" -down- "0..2" Compte : propriétaire
+
+' Accounts and operations
+Compte "1" -down- "0..*" Depot : compte crédité
+Compte "1" -down- "0..*" Retrait : compte débité
+Compte "1" -down- "0..*" Virement : compte source
+Compte "1" -down- "0..*" Virement : compte destination
+
+' Transaction details (composition)
+Depot "0..1" -down-* "1" Transaction : détail
+Retrait "0..1" -down-* "1" Transaction : détail
+Virement "0..1" -down-* "1" Transaction : détail
+
+' ========== LAYOUT ONLY (invisible) ==========
+RoleName -[hidden]down- Role
+UserStatus -[hidden]down- User
+AccountType -[hidden]right- Compte
+Compte -[hidden]right- AccountStatus
+Transaction -[hidden]right- TransactionType
+
+@enduml

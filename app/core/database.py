@@ -23,6 +23,6 @@ def get_db():
     db = Sessionlocal()
 
     try:
-        yield (db,)
+        yield db
     finally:
         db.close()
