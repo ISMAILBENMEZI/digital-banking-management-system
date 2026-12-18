@@ -1,28 +1,28 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.modules.transactions.models import TransactionType
 
 
 class DepositCreate(BaseModel):
-    account_id: int
+    account_id: int = Field(gt=0)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
-    description: str | None = Field(default=None, max_length=255)
+    description: str | None = None
 
 
 class WithdrawalCreate(BaseModel):
-    account_id: int
+    account_id: int = Field(gt=0)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
-    description: str | None = Field(default=None, max_length=255)
+    description: str | None = None
 
 
 class TransferCreate(BaseModel):
-    source_account_id: int
-    destination_account_id: int
+    source_account_id: int = Field(gt=0)
+    destination_account_id: int = Field(gt=0)
     amount: Decimal = Field(gt=0, max_digits=12, decimal_places=2)
-    description: str | None = Field(default=None, max_length=255)
+    description: str | None = None
 
 
 class TransactionResponse(BaseModel):
@@ -33,3 +33,10 @@ class TransactionResponse(BaseModel):
     description: str | None
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class TransactionHistoryResponse(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[TransactionResponse]

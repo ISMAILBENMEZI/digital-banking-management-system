@@ -1,4 +1,7 @@
-from sqlalchemy import select
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import select, func, or_ , exists
 from sqlalchemy.orm import Session
 
 from app.modules.transactions.models import (
@@ -6,6 +9,7 @@ from app.modules.transactions.models import (
     Deposit,
     Withdrawal,
     Transfer,
+    TransactionType,
 )
 
 
@@ -40,3 +44,25 @@ class TransactionRepository:
         self.db.add(transfer)
         self.db.flush()
         return transfer
+
+    def get_daily_withdrawal_total(
+        self,
+        account_id: int,
+        start_date: datetime,
+        end_date: datetime,
+    ) -> Decimal:
+
+        statement = (
+            select(func.coalesce(func.sum(Transaction.amount), 0))
+            .join(
+                Withdrawal,
+                Withdrawal.transaction_id == Transaction.id,
+            )
+            .where(
+                Withdrawal.account_id == account_id,
+                Transaction.transaction_date >= start_date,
+                Transaction.transaction_date < end_date,
+            )
+        )
+
+        return Decimal(str(self.db.scalar(statement)))

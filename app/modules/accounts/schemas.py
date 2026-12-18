@@ -3,11 +3,11 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.modules.accounts.models import AccountType
+from app.modules.accounts.models import AccountType, AccountStatus
 
 
 class AccountCreate(BaseModel):
-    user_id: int
+    user_id: int = Field(gt=0)
     account_type: AccountType
 
 
@@ -20,8 +20,10 @@ class AccountResponse(BaseModel):
     account_number: str
     balance: Decimal
     account_type: AccountType
-    status: str
-    opening_date: datetime
+    status: AccountStatus
+    opening_date: object
     user_id: int
 
     model_config = ConfigDict(from_attributes=True)
+
+

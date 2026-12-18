@@ -70,7 +70,7 @@ class Account(Base):
         nullable=False,
     )
 
-    opening_data: Mapped[datetime] = mapped_column(
+    opening_date: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
         nullable=False,

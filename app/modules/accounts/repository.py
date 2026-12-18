@@ -1,7 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.modules.accounts.models import Account
+from app.modules.accounts.models import Account, AccountType
 
 
 class AccountRepository:
@@ -15,9 +15,24 @@ class AccountRepository:
         statement = select(Account).where(Account.account_number == account_number)
         return self.db.scalar(statement)
 
-    def get_by_user_id(self, user_id: int) -> list[Account]:
-        statement = select(Account).where(Account.user_id == user_id)
-        return list(self.db.scalars(statement).all())
+    def get_by_user_and_type(
+        self,
+        user_id: int,
+        account_type: AccountType,
+    ) -> Account | None:
+        statement = select(Account).where(
+            Account.user_id == user_id,
+            Account.account_type == account_type,
+        )
+        return self.db.scalar(statement)
+
+    def get_by_id_for_update(self, account_id: int) -> Account | None:
+        statement = (
+            select(Account)
+            .where(Account.id == account_id)
+            .with_for_update()
+        )
+        return self.db.scalar(statement)
 
     def create(self, account: Account) -> Account:
         self.db.add(account)
