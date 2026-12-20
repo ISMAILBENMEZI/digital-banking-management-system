@@ -76,3 +76,14 @@ class AccountServiceImpl(AccountService):
             raise AccountNotFoundException()
 
         return account
+
+    def get_account(self, account_id: int) -> Account:
+        account = self.account_repository.get_by_id(account_id)
+
+        if not account:
+            raise AccountNotFoundException()
+
+        return account 
+
+
+    

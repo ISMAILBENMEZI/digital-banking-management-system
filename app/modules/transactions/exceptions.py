@@ -33,3 +33,19 @@ class WithdrawalLimitExceededException(DBMSException):
 class InvalidTransferException(DBMSException):
     def __init__(self, message: str):
         super().__init__(message=message, status_code=400)
+
+
+class InvalidDateRangeException(DBMSException):
+    def __init__(self):
+        super().__init__(
+            message="Start date cannot be greater than end date.",
+            status_code=400,
+        )
+
+
+class InvalidAmountRangeException(DBMSException):
+    def __init__(self):
+        super().__init__(
+            message="Minimum amount cannot be greater than maximum amount.",
+            status_code=400,
+        )

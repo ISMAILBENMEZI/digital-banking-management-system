@@ -18,10 +18,13 @@ from app.modules.transactions.schemas import (
     DepositCreate,
     WithdrawalCreate,
     TransferCreate,
+    TransactionHistoryResponse,
 )
 
 from app.modules.transactions.repository import TransactionRepository
 from app.modules.transactions.service import TransactionService
+from app.modules.transactions.mapper import to_transaction_response
+
 
 from app.modules.transactions.exceptions import (
     BlockedAccountException,
@@ -29,6 +32,8 @@ from app.modules.transactions.exceptions import (
     InsufficientBalanceException,
     WithdrawalLimitExceededException,
     InvalidTransferException,
+    InvalidDateRangeException,
+    InvalidAmountRangeException,
 )
 
 from app.modules.users.models import UserStatus
@@ -215,3 +220,49 @@ class TransactionServiceImpl(TransactionService):
 
         if account.user.status == UserStatus.BLOCKED:
             raise BlockedUserException()
+
+    def get_account_transactions(
+        self,
+        account_id: int,
+        transaction_type: TransactionType | None = None,
+        start_date: datetime | None = None,
+        end_date: datetime | None = None,
+        min_amount: Decimal | None = None,
+        max_amount: Decimal | None = None,
+        page: int = 1,
+        page_size: int = 10,
+    ) -> TransactionHistoryResponse:
+        self.account_service.get_account(account_id)
+
+        if start_date and end_date and start_date > end_date:
+            raise InvalidDateRangeException()
+        if (
+            min_amount is not None
+            and max_amount is not None
+            and min_amount > max_amount
+        ):
+            raise InvalidDateRangeException()
+        transactions, total = self.transaction_repository.get_account_transactions(
+            account_id=account_id,
+            transaction_type=transaction_type,
+            start_date=start_date,
+            end_date=end_date,
+            min_amount=min_amount,
+            max_amount=max_amount,
+            page=page,
+            page_size=page_size,
+        )
+
+        transaction_reponses = [
+            to_transaction_response(transaction)
+            for transaction in transactions
+        ]
+
+        return TransactionHistoryResponse(
+            total=total,
+            page=page,
+            page_size=page_size,
+            items=transaction_reponses,
+        )
+
+    
