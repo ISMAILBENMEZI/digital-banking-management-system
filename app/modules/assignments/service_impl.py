@@ -12,8 +12,8 @@ from app.modules.assignments.exceptions import (
 )
 
 from app.modules.users.service import UserService
-from app.modules.users.models import RoleName, UserStatus
-
+from app.modules.users.models import RoleName, UserStatus , User
+from app.core.exceptions import DBMSException
 
 class AssignmentServiceImpl(AssignmentService):
     def __init__(self, db: Session, user_service: UserService):
@@ -56,3 +56,33 @@ class AssignmentServiceImpl(AssignmentService):
         except Exception:
             self.db.rollback()
             raise
+
+    def get_manager_clients(
+    self,
+    manager_id: int,
+    search: str | None = None,
+        ) -> list[User]:
+
+        manager = self.user_service.get_user(manager_id)
+
+        if manager.role.name != RoleName.GESTIONNAIRE:
+            raise DBMSException("User is not a manager.", 403)
+
+        if manager.status == UserStatus.BLOCKED:
+            raise DBMSException("Manager is blocked.", 403)
+
+        assignments = self.assignment_repository.get_by_manager_id(manager_id)
+
+        clients = [assignment.client for assignment in assignments]
+
+        if search:
+            search = search.strip().lower()
+
+            clients = [
+                client for client in clients
+                if search in client.first_name.lower()
+                or search in client.last_name.lower()
+                or search in client.email.lower()
+            ]
+
+        return clients

@@ -4,7 +4,7 @@ from sqlalchemy import DateTime, ForeignKey, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
-
+from app.modules.users.models import User
 
 class Assignment(Base):
     __tablename__ = "assignments"

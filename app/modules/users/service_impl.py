@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-
+from app.core.security import hash_password
 from app.modules.users.models import User, UserStatus
 from app.modules.users.schemas import UserCreate, UserUpdate
 from app.modules.users.service import UserService
@@ -33,6 +33,7 @@ class UserServiceImpl(UserService):
             first_name=user_data.first_name,
             last_name=user_data.last_name,
             email=user_data.email,
+            password_hash=hash_password(user_data.password),
             role_id=role.id,
         )
 
@@ -106,3 +107,8 @@ class UserServiceImpl(UserService):
 
     def unblock_user(self, user_id) -> User:
         pass
+
+    def get_user_by_email(self, email:str) -> User | None:
+        return self.user_repository.get_by_email(email)
+
+    
