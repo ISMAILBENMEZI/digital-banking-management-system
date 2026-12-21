@@ -23,3 +23,11 @@ class UserNotFoundException(DBMSException):
             message="User not found.",
             status_code=404,
         )
+
+
+class UserEmailAlreadyExistsException(DBMSException):
+    def __init__(self):
+        super().__init__(
+            "Email already exists.",
+            409,
+        )

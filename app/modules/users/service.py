@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from app.modules.users.models import User
+from app.modules.users.models import User , UserStatus
 from app.modules.users.schemas import UserCreate, UserUpdate
 
 
@@ -31,4 +31,12 @@ class UserService(ABC):
 
     @abstractmethod
     def unblock_user(self, user_id: int) -> User:
+        pass
+
+    @abstractmethod
+    def update_user_status(
+        self,
+        user_id: int,
+        status: UserStatus,
+    ) -> User:
         pass
