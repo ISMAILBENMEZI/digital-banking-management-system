@@ -39,3 +39,11 @@ class AccountRepository:
         self.db.flush()
         self.db.refresh(account)
         return account
+
+    def get_all_by_user_id(self , user_id:int) -> list[Account]:
+        return(
+            self.db.query(Account)
+            .filter(Account.user_id == user_id)
+            .order_by(Account.opening_date.desc())
+            .all()
+        )

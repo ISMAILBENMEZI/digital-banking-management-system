@@ -2,7 +2,7 @@ import secrets
 
 from sqlalchemy.orm import Session
 
-from app.modules.accounts.models import Account, AccountType
+from app.modules.accounts.models import Account, AccountType , AccountStatus
 from app.modules.accounts.schemas import AccountCreate
 from app.modules.accounts.repository import AccountRepository
 from app.modules.accounts.service import AccountService
@@ -84,6 +84,28 @@ class AccountServiceImpl(AccountService):
             raise AccountNotFoundException()
 
         return account 
+
+    def get_accounts_by_user_id(self, user_id:int) ->list[Account]:
+        self.user_service.get_user(user_id)
+        return self.account_repository.get_all_by_user_id(user_id)
+    def update_account_status(self, account_id:int, status:AccountStatus)->Account:
+        account = self.account_repository.get_by_id(account_id)
+
+        if not account:
+            raise AccountNotFoundException()
+
+        try:
+            account.status = status
+
+            self.db.commit()
+            self.db.refresh(account)
+
+            return account 
+        except Exception:
+            self.db.rollback()
+            raise 
+
+        
 
 
     
