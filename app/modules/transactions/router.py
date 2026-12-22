@@ -17,11 +17,14 @@ from app.modules.transactions.dependencies import get_transaction_service
 
 from app.modules.transactions.mapper import to_transaction_response
 from app.modules.transactions.models import TransactionType
+from app.modules.auth.dependencies import get_current_user, require_roles
+from app.modules.users.models import RoleName
 
 
 router = APIRouter(
     prefix="/transactions",
     tags=["Transactions"],
+    dependencies=[Depends(get_current_user)],
 )
 
 
@@ -29,6 +32,7 @@ router = APIRouter(
     "/deposit",
     response_model=TransactionResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.CLIENT))],
 )
 def deposit(
     deposit_data: DepositCreate,
@@ -42,6 +46,7 @@ def deposit(
     "/withdraw",
     response_model=TransactionResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.CLIENT))],
 )
 def withdraw(
     withdraw_data: WithdrawalCreate,
@@ -55,6 +60,7 @@ def withdraw(
     "/transfer",
     response_model=TransactionResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.CLIENT))],
 )
 def transfer(
     transfer_data: TransferCreate,
@@ -67,6 +73,9 @@ def transfer(
 @router.get(
     "/account/{account_id}/history",
     response_model=TransactionHistoryResponse,
+    dependencies=[
+        Depends(require_roles(RoleName.CLIENT, RoleName.ADMIN, RoleName.GESTIONNAIRE))
+    ],
 )
 def get_account_transactions(
     account_id: int,

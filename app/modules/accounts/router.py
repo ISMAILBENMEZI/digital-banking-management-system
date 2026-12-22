@@ -1,14 +1,21 @@
 from fastapi import APIRouter, Depends, status
 
-from app.modules.accounts.schemas import AccountCreate, AccountResponse , AccountStatusUpdate
+from app.modules.accounts.schemas import (
+    AccountCreate,
+    AccountResponse,
+    AccountStatusUpdate,
+)
 from app.modules.accounts.service import AccountService
 from app.modules.accounts.dependencies import get_account_service
 from app.modules.accounts.mapper import to_account_response
+from app.modules.auth.dependencies import get_current_user, require_roles
+from app.modules.users.models import RoleName
 
 
 router = APIRouter(
     prefix="/accounts",
     tags=["Accounts"],
+    dependencies=[Depends(get_current_user)],
 )
 
 
@@ -16,6 +23,7 @@ router = APIRouter(
     "/",
     response_model=AccountResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.GESTIONNAIRE))],
 )
 def create_account(
     account_data: AccountCreate,
@@ -29,34 +37,43 @@ def create_account(
 @router.get(
     "user/{user_id}",
     response_model=list[AccountResponse],
+    dependencies=[
+        Depends(require_roles(RoleName.CLIENT, RoleName.ADMIN, RoleName.GESTIONNAIRE))
+    ],
 )
 def get_user_accounts(
-    user_id:int,
-    account_service:AccountService = Depends(get_account_service),
+    user_id: int,
+    account_service: AccountService = Depends(get_account_service),
 ):
     accounts = account_service.get_accounts_by_user_id(user_id)
 
     return [to_account_response(account) for account in accounts]
 
+
 @router.get(
     "/{account_id}",
     response_model=AccountResponse,
+    dependencies=[
+        Depends(require_roles(RoleName.CLIENT, RoleName.ADMIN, RoleName.GESTIONNAIRE))
+    ],
 )
 def get_account(
-    account_id:int,
-    account_service:AccountService = Depends(get_account_service),
+    account_id: int,
+    account_service: AccountService = Depends(get_account_service),
 ):
     account = account_service.get_account(account_id)
     return to_account_response(account)
 
+
 @router.patch(
     "/{account_id}/status",
     response_model=AccountResponse,
+    dependencies=[Depends(require_roles(RoleName.GESTIONNAIRE))],
 )
 def update_account_status(
-    account_id:int,
-    status_data:AccountStatusUpdate,
-    account_service:AccountService = Depends(get_account_service),
+    account_id: int,
+    status_data: AccountStatusUpdate,
+    account_service: AccountService = Depends(get_account_service),
 ):
     account = account_service.update_account_status(
         account_id,

@@ -9,11 +9,14 @@ from app.modules.users.schemas import (
 from app.modules.users.service import UserService
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.mapper import to_user_response
+from app.modules.auth.dependencies import get_current_user, require_roles
+from app.modules.users.models import RoleName
 
 
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
+    dependencies=[Depends(get_current_user)],
 )
 
 
@@ -21,6 +24,7 @@ router = APIRouter(
     "/",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_roles(RoleName.ADMIN))],
 )
 def create_user(
     user_data: UserCreate,
@@ -33,6 +37,7 @@ def create_user(
 @router.get(
     "/",
     response_model=list[UserResponse],
+    dependencies=[Depends(require_roles(RoleName.ADMIN))],
 )
 def get_users(
     user_service: UserService = Depends(get_user_service),
@@ -42,7 +47,11 @@ def get_users(
     return [to_user_response(user) for user in users]
 
 
-@router.put("/{user_id}", response_model=UserResponse)
+@router.put(
+    "/{user_id}",
+    response_model=UserResponse,
+    dependencies=[Depends(require_roles(RoleName.ADMIN))],
+)
 def update_user(
     user_id: int,
     user_data: UserUpdate,
@@ -55,6 +64,7 @@ def update_user(
 @router.patch(
     "/{user_id}/status",
     response_model=UserResponse,
+    dependencies=[Depends(require_roles(RoleName.ADMIN))]
 )
 def update_user_status(
     user_id: int,

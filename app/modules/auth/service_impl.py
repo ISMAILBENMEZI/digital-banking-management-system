@@ -20,6 +20,9 @@ from app.modules.auth.exceptions import (
     BlockedUserException,
 )
 
+from app.modules.users.models import User
+from app.modules.users.exceptions import UserNotFoundException
+
 
 class AuthServiceImpl(AuthService):
     def __init__(self, user_service: UserService):
@@ -111,3 +114,21 @@ class AuthServiceImpl(AuthService):
             raise BlockedUserException()
 
         return AccessTokenResponse(access_token=self.create_access_token(user.id))
+
+    def get_authenticated_user(self, access_token:str) -> User:
+        payload = self.decoder_token(
+            access_token,
+            expected_type="access",
+        )
+
+        try:
+            user_id = int(payload["sub"])
+            user = self.user_service.get_user(user_id)
+
+        except (ValueError , UserNotFoundException):
+            raise InvalidTokenException()
+
+        if user.status == UserStatus.BLOCKED:
+            raise BlockedUserException()
+
+        return user

@@ -19,3 +19,8 @@ class InvalidTokenTypeException(DBMSException):
 class BlockedUserException(DBMSException):
     def __init__(self):
         super().__init__("Blocked users cannot access the application.", 403)
+
+
+class InsufficientPermissionsException(DBMSException):
+    def __init__(self):
+        super().__init__("You do not have permission to access this resource.", 403)
