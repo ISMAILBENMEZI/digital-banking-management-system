@@ -10,6 +10,13 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
+    # -------------------------
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = ""
+
+    GEMINI_TEMPERATURE: float = 0.3
+    GEMINI_TOP_P: float = 0.8
+    GEMINI_MAX_TOKENS: int = 1024
 
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
