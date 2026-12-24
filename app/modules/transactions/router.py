@@ -97,6 +97,7 @@ def transfer(
     destination_account = account_service.get_account(
         transfer_data.destination_account_id
     )
+    
     check_account_access(
         current_user,
         source_account,
